@@ -17,6 +17,7 @@ folders:
   banners: "Media/Banners"
   scratch: "Local"
   attachments: "Media/Attachments"
+  sessions: "Media/Chats"
   comms: "People/Comms"
   events: "Events"
   places: "Places"
@@ -58,6 +59,7 @@ integrations:
     user_id: ""
     merged_emoji: "merged"
     second_reaction: []
+    read_dms: false
   confluence:
     site: "acme.invalid"
   catalog:
@@ -70,6 +72,13 @@ integrations:
   news_feeds:
     rss: []
     slack_channels: []
+
+heartbeat:
+  default_lookback: "4h"
+  workday_end: "17:00"
+  mailboxes: ["Inbox"]
+  alert_mailbox: ""
+  alert_pattern: ""
 
 meetings:
   standup_title: "Team Standup"

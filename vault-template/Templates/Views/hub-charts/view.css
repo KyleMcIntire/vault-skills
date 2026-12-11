@@ -396,3 +396,27 @@
 .hc-table table { width: 100%; margin-top: 0.3rem; }
 .hc-table td { font-variant-numeric: tabular-nums; }
 .hc-table > table { display: block; max-height: 260px; overflow: auto; }
+
+/* ---------- task filter list (task-filter.js) ---------- */
+.hc-controls select.dropdown { max-width: 22em; }
+.hc-controls input[type="search"] { width: 12em; }
+.hc-tasklist { display: flex; flex-direction: column; gap: 2px; margin-top: 0.4rem; }
+.hc-taskrow {
+  display: flex; align-items: baseline; gap: 0.6em;
+  padding: 3px 6px; border-radius: 4px;
+}
+.hc-taskrow:hover { background: var(--background-modifier-hover); }
+.hc-taskmark { flex: none; width: 1.2em; text-align: center; }
+.hc-task-progress { color: var(--color-orange); }
+.hc-task-done, .hc-task-cancelled { color: var(--text-faint); }
+.hc-tasktext { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.hc-task-cancelled + .hc-tasktext { text-decoration: line-through; opacity: 0.6; }
+.hc-taskmeta { flex: none; max-width: 40%; font-size: 0.8em; color: var(--text-muted); text-align: right; }
+.hc-tasknote { color: var(--text-faint); }
+.hc-late { color: var(--color-red); font-weight: 600; }
+.hc-prio-high { background: color-mix(in srgb, #e5484d 9%, transparent); }
+.hc-prio-medium { background: color-mix(in srgb, #e5b800 9%, transparent); }
+.hc-prio-low { background: color-mix(in srgb, #3e8ef7 9%, transparent); }
+.hc-taskmark.is-toggle { cursor: pointer; border-radius: 3px; }
+.hc-taskmark.is-toggle:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.hc-taskmark.is-error { color: var(--color-red); }

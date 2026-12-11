@@ -29,6 +29,8 @@ aliases:
 | [[Wiki/Wiki Hub\|Wiki]] | Durable reference notes |
 | [[News/News Hub\|News]] | Digests written by the get-news skill |
 | [[Preferences/Preferences Hub\|Preferences]] | Learned preferences and voice profile |
+| [[Tasks/Task Dashboard\|Task Dashboard]] | Every open checkbox in the vault, with charts and a filter |
+| [[Media/Chats/Claude Session Hub\|Claude Sessions]] | Imported Claude Code sessions and tool usage |
 
 ## Due today and overdue
 

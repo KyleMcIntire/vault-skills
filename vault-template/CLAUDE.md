@@ -19,6 +19,7 @@ about to change. Edit this file freely: it is yours.
 | `Preferences/` | Learned preferences and voice profile |
 | `Templates/` | Note templates and the chart views in `Templates/Views/` |
 | `Media/Banners/` | Banner images |
+| `Media/Chats/` | Claude Code sessions imported by `sync_claude_sessions.py`; never edit inside the `claude-transcript` markers |
 | `Local/` | Machine-local scratch; git ignores it |
 
 Folder names are configured in `.vault-skills.yaml` at the vault root. If you rename a folder, change it

@@ -33,3 +33,15 @@ await dv.view("Templates/Views/hub-charts", { hub: "meetings" })
 ![[Meetings/Meetings.base#Waiting on others]]
 
 [[Meetings/Meetings.base|Open the full meeting Base]]
+
+## Linked files
+
+<!-- orphan-links -->
+> [!note]- All meetings (2)
+>
+> **Meetings**
+> - [[Meetings/2026-10-27 Website Kickoff|2026-10-27 Website Kickoff]]
+>
+> **Meetings/Recurring/Standup**
+> - [[Meetings/Recurring/Standup/2026-10-28 Team Standup|2026-10-28 Team Standup]]
+<!-- /orphan-links -->

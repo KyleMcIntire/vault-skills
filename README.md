@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>An Obsidian vault that runs itself with Claude Code.</b><br>
-  A starter vault, 21 Claude Code skills, the tooling that keeps it honest, and the thinking behind all of it.
+  A starter vault, 22 Claude Code skills, the tooling that keeps it honest, and the thinking behind all of it.
 </p>
 
 ---
@@ -21,7 +21,7 @@ It is three things you can take separately:
 | | What | Start here |
 | --- | --- | --- |
 | 🗂️ | **A starter vault**: folders, 19 templates, hubs with live chart dashboards, Bases, animated pixel banners, a `CLAUDE.md` rules file, and fictional example notes so everything renders on first open | [`vault-template/`](vault-template/README.md) |
-| 🧰 | **A Claude Code plugin** with 21 skills, configured per vault by one `.vault-skills.yaml` file | [Skills](#the-skills) · [Config](docs/CONFIG.md) |
+| 🧰 | **A Claude Code plugin** with 22 skills, configured per vault by one `.vault-skills.yaml` file | [Skills](#the-skills) · [Config](docs/CONFIG.md) |
 | 📚 | **The design docs**: philosophy, tagging, aesthetics, workflows, architecture | [`docs/`](docs/README.md) |
 | 🎤 | **A real-world example**: the 35-slide talk this repo came out of, run on the author's actual vault (recordings pixelated), with a slide-by-slide write-up | [`examples/talk-deck/`](examples/talk-deck/README.md) |
 
@@ -60,6 +60,7 @@ It is three things you can take separately:
 | --- | --- |
 | `work-on` | One command to (re)start a ticket or project: task note, Jira, PRs (with review coverage and failing checks), local branches, Slack and mail, then "do next" |
 | `start-of-day` | Checks last night's plan against what actually happened overnight and briefs you on the day |
+| `heartbeat` | A quick read-only pulse of Slack, Jira, mail and calendar for what needs you right now; skips PR review requests unless they name you or your team and nobody has picked them up; can run unattended on a schedule |
 | `end-of-day` | Finds PRs and issues that need a comment, shows every draft with its reason, posts only what you pick, writes tomorrow's standup |
 | `weekly-review` | Summarizes the past week from PRs, Jira, standups, meetings and tasks into a source-linked review note and a shareable roundup |
 | `finish-task` | Verifies the work, updates the docs it made stale, files real follow-ups, and commits only on a yes |
@@ -83,6 +84,24 @@ It is three things you can take separately:
 | `mermaid-image` | Renders Mermaid diagrams to themed PNG and SVG for places that can't render Mermaid |
 | `obsidian-markdown`, `obsidian-bases`, `json-canvas`, `obsidian-cli` | References that keep Claude's Obsidian syntax correct (adapted from [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills), MIT) |
 
+## Tooling beyond the skills
+
+Plain scripts and template pieces that run without Claude. All of them preview unless given `--write`; see
+[`scripts/README.md`](scripts/README.md) for flags and scheduling.
+
+- **Claude session capture.** `scripts/sync_claude_sessions.py` imports your Claude Code sessions as notes in `Media/Chats/`,
+  with redaction, a hub showing sync status and all-time tool usage, and a usage chart. Text you add outside the generated
+  markers survives a refresh. It imports every project under `~/.claude/projects/` by default; pass `--vault-only` to keep
+  only sessions run in the vault.
+- **Task dashboard.** [`Tasks/Task Dashboard.md`](vault-template/Tasks/Task%20Dashboard.md) shows every open checkbox in the
+  vault with charts and a filterable list, plus a `Task Capture` template and an optional `task-styling.css` snippet in
+  [`docs/assets/snippets/`](docs/assets/snippets/).
+- **Link hygiene.** `link_orphans.py` writes link lists into hub notes so loose files get a graph edge, `check_orphans.py`
+  fails on files nothing links to, and `link_known_notes.py` links reviewed terms (people, places, projects) where they
+  appear unlinked.
+- **Iconize startup template.** `Templates/Startup/Iconize Shortcodes.md` renders `:TwName:` shortcodes in text other plugins
+  build (Tasks, Dataview, Bases, the outline) when Templater runs it at launch.
+
 ## Guardrails are the design
 
 Letting an agent into your notes is only pleasant if you're never surprised by what it changed. Every skill here follows the
@@ -98,19 +117,19 @@ same rules, spelled out in the vault's `CLAUDE.md` and [`docs/philosophy.md`](do
 
 ```text
 .claude-plugin/marketplace.json   the marketplace this repo publishes
-plugins/vault-skills/skills/      21 skills, each a SKILL.md plus helper scripts and a fictional test fixture
+plugins/vault-skills/skills/      22 skills, each a SKILL.md plus helper scripts and a fictional test fixture
 vault-template/                   the starter vault (open it in Obsidian)
 docs/                             philosophy, tagging, aesthetics, workflows, architecture, setup, config
 examples/talk-deck/                the talk deck (index.html), slide stills and a write-up of the real vault in use
 scripts/                          vault checker, link tools, area and vault maps, the pixel-banner engine, with tests
 .vault-skills.example.yaml        the config file, filled in with fictional values
-Makefile                          make all = lint, tests, strict link check on the template, privacy grep
+Makefile                          make all = lint, tests, strict link check and orphan check on the template, privacy grep
 ```
 
 ## Development
 
 ```sh
-make all            # lint + tests + strict link check on vault-template + privacy grep
+make all            # lint + tests + strict link and orphan checks on vault-template + privacy grep
 make check VAULT=~/path/to/your/vault   # run the read-only checker on any vault
 ```
 

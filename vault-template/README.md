@@ -38,6 +38,11 @@ below), Bases, Properties, Backlinks, Outgoing links, Graph view, Tags, Search, 
   set a folder template. Each template starts with a comment saying so; delete the comment in the finished note.
 - Only the five templates named in `.vault-skills.yaml` (`daily`, `meeting`, `task`, `person`, `project`) are
   looked up by skills; the rest are for you.
+- `Templates/Startup/Iconize Shortcodes.md` is an optional Templater startup template. It renders `:TwName:` shortcodes as
+  icons in notes open at launch and in text other plugins build (Tasks backlinks, Dataview, Bases, the outline). Add it
+  under **Settings, Templater, Startup templates** and turn on **Enable startup templates**; that toggle is per device, so set
+  it on every machine, then restart Obsidian. It needs Iconize and changes no files. If raw shortcodes still show in
+  another plugin's output, add that plugin's container to the file's `SURFACES` list.
 - `Templates/Optional - Health/` is structure only (property names and headings, no content). Delete it if unused.
 
 ## Folders

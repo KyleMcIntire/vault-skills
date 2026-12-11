@@ -17,6 +17,9 @@ Always skipped: `.git`, `.obsidian`, `.smart-env`, `.trash`, `node_modules`. Run
 | `check_vault.py` | Reports unclosed frontmatter, unclosed code fences, invalid UTF-8, unresolved wiki-links, and Iconize shortcodes no installed pack provides. | Never |
 | `link_graph_report.py` | Per-area table of notes with no inbound link, no outbound link, or neither, as a baseline for linking work. | Never |
 | `link_daily_notes.py` | Chains daily notes with `prev`/`next` properties and keeps a generated **Related** block listing notes from that day. | Only with `--write` |
+| `link_orphans.py` | Keeps generated callouts of plain wiki-links in hub notes, so files that hubs only list through queries still get a graph edge. | Only with `--write` |
+| `check_orphans.py` | Fails on files nothing links to, outside `Local/` and an allow-list, and on out-of-date `link_orphans.py` lists. | Never |
+| `link_known_notes.py` | Turns plain mentions of unambiguous note titles and person aliases into wiki-links, optionally only for allow-listed terms. | Only with `--write` |
 | `add_obsidian_frontmatter.py` | Prepends starter frontmatter to notes that have none. | Only with `--write` |
 | `build_area_maps.py` | One Canvas map per top-level folder, saved inside it (`Wiki/Wiki Map.canvas`). | Only with `--write` |
 | `build_vault_map.py` | One Canvas map of the whole vault, one card per top-level folder, linking each area map. | Only with `--write` |
@@ -51,6 +54,34 @@ python link_daily_notes.py --vault ~/Vault [--daily-folder "Daily Notes"] [--ski
 ```
 
 Previews unless `--write`. It touches only the `prev`/`next` properties and the text between `<!-- related-notes -->` and `<!-- /related-notes -->`. Safe to rerun; notes already current are left alone. A day with more than `--bulk-limit` notes created on it is treated as a bulk import and matched by file name only.
+
+### link_orphans.py
+
+```
+python link_orphans.py --vault ~/Vault --lists link_orphans.json [--list "Wiki/Wiki Hub.md=Wiki"]
+                       [--only "Wiki/Wiki Hub.md"] [--heading "## Linked files"] [--write]
+```
+
+Previews unless `--write`. Each list entry names an owner note and the folders (or single `files`) it covers; the owner gets a collapsed `> [!note]-` callout of wiki-links between `<!-- orphan-links -->` and `<!-- /orphan-links -->`, appended under `--heading` the first time and rewritten in place after that. Nothing else in the note changes, and line endings are kept. Nothing is built in: pass a JSON file with `--lists` (or `$LINK_ORPHANS_LISTS`), quick entries with `--list OWNER=FOLDER[,FOLDER]`, or both. `link_orphans.example.json` fits `vault-template/` and documents the keys (`owner`, `folders`, `files`, `title`, `exts`, `recurse`, `also_recurse`). Hidden files, `node_modules`, `__pycache__`, `.orig`/`.pyc` files, files without an extension, and names containing `[ ] | # ^` are never listed.
+
+### check_orphans.py
+
+```
+python check_orphans.py --vault ~/Vault [--allow-list orphans_allow.txt] [--lists link_orphans.json]
+                        [--source local|obsidian] [--obsidian-vault NAME] [--machine-local Local/] [--limit 50]
+```
+
+Read-only; exit code 1 when anything is reported. By default (`--source local`) a file is orphaned when no other Markdown note links to or embeds it, through wiki-links, embeds, frontmatter links or `[text](path)` links, resolved as `check_vault.py` resolves them; hidden files are ignored, as Obsidian ignores them. `--source obsidian` asks the running Obsidian app through the Obsidian CLI (`obsidian vault=<name> orphans`, name defaulting to the vault folder's name) and skips that part with a message when the CLI is missing; no Local REST API or token is used. The allow-list (`--allow-list` or `$ORPHANS_ALLOW`) holds one path or `prefix/` per line with `#` comments; see `orphans_allow.example.txt`. With `--lists`/`--list` it also previews `link_orphans.py` and fails when a list is out of date. On an unedited copy of `vault-template/` with the two example files, it reports three example notes and three stale lists until `link_orphans.py --lists link_orphans.example.json --write` adds the hub lists; after that it passes.
+
+### link_known_notes.py
+
+```
+python link_known_notes.py --vault ~/Vault [--allow-list terms.txt] [--suggest] [--skip Work]
+                           [--target "Alex Example"] [--include-single-words] [--max-links-per-note 3]
+                           [--places-folder Places] [--person-tag person] [--protect-marker NAME] [--write]
+```
+
+Previews unless `--write`. Links a note title only when it names exactly one note (two or more words, or one word of six or more letters with `--include-single-words`), plus the `aliases` of notes tagged `person`, which match case-sensitively. It links at most once per target per note, never inside frontmatter, code, headings, task lines, lines that already hold links, or generated regions (`<!-- claude-… -->`, `related-notes`, `orphan-links`, and any `--protect-marker`). Hidden folders, `Local/`, `Media/`, `Templates/`, `CLAUDE.md` and `AGENTS.md` are never edited; add folders with `--skip` (repeatable, no default). `--allow-list` (or `$LINK_KNOWN_NOTES_ALLOW`) limits linking to the reviewed terms in a file like `link_known_notes_allow.example.txt`; `--suggest` prints draft lines for people, places (`--places-folder`) and projects (`type: project`), busiest first.
 
 ### add_obsidian_frontmatter.py
 
@@ -127,6 +158,9 @@ check:        ## structural checks, read-only
 
 check-links:  ## same, but unresolved links fail the run
 	$(PY) scripts/check_vault.py --vault $(VAULT) --strict-links
+
+check-orphans: ## orphaned files and stale link lists, read-only
+	$(PY) scripts/check_orphans.py --vault $(VAULT) --allow-list scripts/orphans_allow.example.txt --lists scripts/link_orphans.example.json
 
 test:         ## unit tests (banner tests skip without Pillow and numpy)
 	$(PY) -m unittest discover -s scripts -p 'test_*.py'

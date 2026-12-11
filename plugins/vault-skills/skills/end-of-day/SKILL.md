@@ -1,6 +1,6 @@
 ---
 name: end-of-day
-description: End-of-workday wrap-up. Reviews the PRs and Jira issues the owner touched today, drafts the comments or description updates they need and posts only the ones approved, then writes the next standup day's entry (what was done today as Yesterday, tomorrow's focus as Today) in the standup folder. Invoke explicitly as /vault-skills:end-of-day.
+description: End-of-workday wrap-up. Reviews the PRs and Jira issues the owner touched today, drafts the comments or description updates they need and posts only the ones approved, writes the next standup day's entry (what was done today as Yesterday, tomorrow's focus as Today) in the standup folder, and fills the day's daily note `summary` with everything the owner did that day, work and personal. Invoke explicitly as /vault-skills:end-of-day.
 argument-hint: "[YYYY-MM-DD workday to wrap up, default today]"
 disable-model-invocation: true
 allowed-tools: Bash(python3 -I *end-of-day/gather.py*), Bash(python3 *end-of-day/adf.py*), Bash(acli jira workitem view*), Bash(acli jira workitem search*), Bash(acli jira auth status*), Bash(gh pr view*), Bash(gh pr diff*), Bash(gh pr list*), Bash(make check*)
@@ -8,11 +8,11 @@ allowed-tools: Bash(python3 -I *end-of-day/gather.py*), Bash(python3 *end-of-day
 
 # End of day
 
-Wrap up the owner's workday in three passes: check the day's PRs and Jira issues for missing comments or stale descriptions, post the approved fixes, then write the next standup entry.
+Wrap up the owner's workday in four passes: check the day's PRs and Jira issues for missing comments or stale descriptions, post the approved fixes, write the next standup entry, then record what was done in the day's daily note `summary`.
 
 ## Configuration
 
-Read `.vault-skills.yaml` from the vault root first (see the repo's `docs/CONFIG.md`), and the vault's own `CLAUDE.md`, which overrides this skill. If a needed value is missing, ask once and offer to save it into the file; never guess. Keys used here: `owner.name`, `folders.meetings`, `folders.tasks`, `folders.daily`, `folders.templates`, `folders.scratch`, `templates.*`, `integrations.jira.site`, `.project_keys`, `.cli`, `integrations.github.org`, `.user`, `integrations.slack.*`, `integrations.calendar_mail.provider`, `safety.redact_identifiers`.
+Read `.vault-skills.yaml` from the vault root first (see the repo's `docs/CONFIG.md`), and the vault's own `CLAUDE.md`, which overrides this skill. If a needed value is missing, ask once and offer to save it into the file; never guess. Keys used here: `owner.name`, `folders.meetings`, `folders.tasks`, `folders.daily`, `folders.templates`, `folders.scratch`, `templates.*`, `integrations.jira.site`, `.project_keys`, `.cli`, `integrations.github.org`, `.user`, `integrations.slack.*`, `integrations.calendar_mail.provider`, `safety.redact_identifiers`, `safety.sensitive_dirs`, `safety.sensitive_tags`.
 
 - Standup notes: one per day, `<folders.meetings>/Recurring/Standup/YYYY-MM-DD <standup title>.md`. Ask once for the title if unknown. Never edit an index note listing them.
 - Jira: the CLI in `integrations.jira.cli`. The gatherer and the posting commands below assume `acli` (`acli jira workitem …`). If `acli jira auth status` fails, ask the owner to run `! acli jira auth login --web`; don't fall back to curl. With `jira-cli`, the gatherer's `jira` section will report an error: read and post through `jira issue view/comment add/edit` instead, with the same draft-and-approve flow.
@@ -42,7 +42,7 @@ What's in it:
 - `jira.touched_today`: issues the owner changed today. Each has `description` and `comments_today` rendered as Markdown, `description_unsupported` (ADF nodes the Markdown can't round-trip), `transitioned_by_me_today`, and `my_last_comment_at`. `acli` returns no changelog, so field edits other than status don't show. `jira.open_assigned`: all of the owner's open issues.
 - `standup.today_entry`: today's entry, without the morning brief, including today's `### Today` plan. `standup.next_entry` is set if the next entry already exists.
 - `task_notes_by_key`: Jira key to task note and a ready-made `wikilink`. Issues created today usually have no note yet, because the Jira sync only creates one when it has run.
-- `vault_tasks_completed_today`, `task_notes_touched_today`, `claude_sessions_today`: hints for work that leaves no PR or Jira trace. Treat sessions as leads only; confirm from another source before claiming anything, and ignore personal or vault-maintenance sessions.
+- `vault_tasks_completed_today`, `task_notes_touched_today`, `claude_sessions_today`: hints for work that leaves no PR or Jira trace. Treat sessions as leads only; confirm from another source before claiming anything. Leave personal and vault-maintenance sessions out of the standup; step 7's daily note summary does use them.
 
 Then check the next standup day against the calendar (via `/vault-skills:mail-calendar`: run `meetings --day <date> --include-declined --all-calendars`; `--all-calendars` is needed to see holiday and out-of-office events that live in the other calendars):
 
@@ -135,7 +135,7 @@ After each post, confirm it from the `--json` response, then re-read the item. F
 
 ### Then mark merged PR announcements (optional)
 
-If `integrations.slack.announce_channel` is set and `/vault-skills:pr-reactions` is installed, run it with the `Skill` tool. Keep its report for step 7 and use what it found about merges when writing Yesterday. Skip this step otherwise.
+If `integrations.slack.announce_channel` is set and `/vault-skills:pr-reactions` is installed, run it with the `Skill` tool. Keep its report for step 8 and use what it found about merges when writing Yesterday. Skip this step otherwise.
 
 ## 6. Write the next standup entry
 
@@ -187,11 +187,26 @@ Next morning, `/vault-skills:start-of-day` adds new items to Today and Blockers 
 
 **Writing:** with the Obsidian MCP connected, use its write tool for a new note and its heading patch (operation replace, `ifMatch` from the document map) for an existing entry; otherwise use `Write` and `Edit`. Open the note afterwards (MCP `open_file`, the Obsidian CLI, or give the path). Then run the vault's check command if it has one (`make check` or its documented equivalent) and fix only what this edit broke.
 
-### Then fill today's daily note `summary` (optional)
+## 7. Update the daily note `summary`
 
-If today's daily note (`<folders.daily>/YYYY-MM-DD.md`) has a `summary` property in its template, fill it with one short paragraph that says what got done that day, using only recorded facts (posted changes, merged PRs, work-log entries), no tasks still open. Re-read the note first, replace an existing summary only after showing it to the owner, and leave the rest of the note alone. Skip this if the daily note has no `summary` property.
+Record everything the owner did on the workday in the `summary` property of that day's daily note. Do this step even when step 6 was skipped or there is no standup (a weekend, a day off).
 
-## 7. Report
+**Where:** `<folders.daily>/YYYY-MM-DD.md` for the workday; older notes may be filed into year/month sub-folders, so check those too. If no note exists, say so in the report and don't create one. If the note has no `summary` key, add it only when the daily template has one (after `mood` or the nearest matching key); otherwise skip this step and say why.
+
+**Sources**, every one backed by a record:
+
+- Every workstream from step 2: PRs opened, merged or pushed, review feedback addressed, Jira issues filed, transitioned or closed, and the comments and description fixes posted in step 5 when they matter.
+- Reviews of others' PRs (`github.involved_prs`), as one batch phrase.
+- The day's meetings the owner attended (via `/vault-skills:mail-calendar`, `meetings --day <workday>`, leaving out declined and all-day events), when the calendar is configured. Name the ones with an outcome (a demo given, a decision, a hand-off), and fold routine ones into a short list ("standup and a 1-1 with Alex Example").
+- `vault_tasks_completed_today`, plus tasks ticked in the daily note itself and anything the owner wrote in it that day (task inbox, rambles).
+- Work Claude sessions from `claude_sessions_today`, once confirmed by another source, and vault or skill work (a skill changed, a hub built) confirmed by its tracking note or a commit.
+- Personal: personal project notes with a dated entry for that day, personal tasks completed that day, and personal Claude sessions when the vault keeps their notes (confirm them the same way). Leave out anything under `safety.sensitive_dirs` or tagged with `safety.sensitive_tags`.
+
+**Shape:** one line in double quotes, `Work:` then `Personal:` (leave a part out when there is nothing for it), matching earlier notes, because `/vault-skills:weekly-review` reads it. Each part is one to three sentences of outcomes, most important first, naming PR numbers, Jira keys and repos plainly (no wiki-links or Markdown links inside the property). Keep only finished outcomes and the state reached ("opened PR #45", "merged", "closed ABC-123"); leave out tasks still open and plans for tomorrow.
+
+**Existing summary:** re-read the note first. If `summary` already has text, keep it and add only what it is missing, without rewording the owner's lines. Show the old and new values and wait for an OK before writing. Change nothing else in the note. With the Obsidian MCP, write it with its frontmatter patch on the `summary` field (passing `ifMatch`); otherwise use an anchored `Edit` on the `summary:` line.
+
+## 8. Report
 
 End with a short summary. Every PR mentioned links to its page, and every Jira key links to its task note from `task_notes_by_key` when one exists, else to `https://<jira site>/browse/<KEY>`. The same applies to the step 4 list and the standup's TLDR and Blockers.
 
@@ -200,6 +215,7 @@ End with a short summary. Every PR mentioned links to its page, and every Jira k
 - announcement reactions added, if that optional step ran
 - the next standup day's invites still awaiting a reply, and overlapping meetings, from step 1's calendar check
 - the standup entry as written, so it can be checked without opening the note
+- the daily note `summary` as written, or why it was skipped
 - any source that failed or was skipped
 
 Leave the JSON file in place for follow-up questions.

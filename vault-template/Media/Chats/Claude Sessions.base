@@ -1,0 +1,130 @@
+filters:
+  and:
+    - file.inFolder("Media/Chats")
+    - file.ext == "md"
+    - file.hasProperty("claude session")
+formulas:
+  last_activity: if(note["claude last activity"], date(note["claude last activity"]), null)
+  session_label: link(file.path, if(note.title, note.title, file.name))
+  size_kb: (file.size / 1024).round(1)
+properties:
+  formula.session_label:
+    displayName: Session
+  note.creation date:
+    displayName: Session date (UTC)
+  formula.last_activity:
+    displayName: Last activity
+  note.claude session:
+    displayName: Session ID
+  note.claude session kind:
+    displayName: Kind
+  note.claude project:
+    displayName: Project
+  note.claude source:
+    displayName: Source
+  note.claude git branch:
+    displayName: Git branch
+  note.claude parent session:
+    displayName: Parent session
+  note.claude subagent type:
+    displayName: Subagent type
+  formula.size_kb:
+    displayName: Size (KB)
+  note.claude tokens total:
+    displayName: Total tokens
+  note.claude cost estimate usd:
+    displayName: Est. cost (USD)
+  note.claude messages total:
+    displayName: Messages
+  note.claude tool calls:
+    displayName: Tool calls
+  note.claude tool errors:
+    displayName: Tool errors
+  note.claude tool rejections:
+    displayName: Rejected
+views:
+  - type: table
+    name: Recent activity
+    filters:
+      and:
+        - note["claude session kind"] == "conversation"
+    order:
+      - formula.session_label
+      - claude project
+      - formula.last_activity
+      - claude messages total
+      - claude tool calls
+      - claude cost estimate usd
+      - claude tokens total
+    sort:
+      - property: formula.last_activity
+        direction: DESC
+      - property: file.name
+        direction: DESC
+    limit: 12
+  - type: table
+    name: By project
+    filters:
+      and:
+        - note["claude session kind"] == "conversation"
+    groupBy:
+      property: claude project
+      direction: ASC
+    order:
+      - formula.session_label
+      - formula.last_activity
+      - claude source
+      - claude messages total
+      - claude tool calls
+      - claude tokens total
+    sort:
+      - property: formula.last_activity
+        direction: DESC
+    summaries:
+      formula.session_label: Filled
+      claude tokens total: Sum
+  - type: table
+    name: All sessions
+    filters:
+      and:
+        - note["claude session kind"] == "conversation"
+    order:
+      - formula.session_label
+      - claude project
+      - creation date
+      - formula.last_activity
+      - claude source
+      - claude git branch
+      - formula.size_kb
+      - claude session
+      - claude messages total
+      - claude tool calls
+      - claude tool errors
+      - claude tool rejections
+      - claude tokens total
+      - claude cost estimate usd
+    sort:
+      - property: formula.last_activity
+        direction: DESC
+      - property: file.name
+        direction: DESC
+    summaries:
+      formula.session_label: Filled
+      claude tool calls: Sum
+      claude tokens total: Sum
+      claude cost estimate usd: Sum
+  - type: table
+    name: Subagents
+    filters:
+      and:
+        - note["claude session kind"] == "subagent"
+    order:
+      - formula.session_label
+      - claude parent session
+      - claude subagent type
+      - formula.last_activity
+      - claude tool calls
+      - claude tokens total
+    sort:
+      - property: formula.last_activity
+        direction: DESC

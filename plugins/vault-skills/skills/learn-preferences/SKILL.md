@@ -16,11 +16,11 @@ This skill reads **the owner's own writing**: their Slack messages in channels, 
 - Style statistics, and up to 12 short verbatim exemplars of the owner's own Slack messages in `Voice and Style.md`.
 - Local state (watermarks, hashed ids, style counters) in `<folders.scratch>/learn-preferences/`, which is not synced or committed. Nothing is sent anywhere.
 
-What it skips: direct and group messages, health, HR, family, money and other private matters, other people's words, and anything token-like (redacted before use). Mail recipients are never recorded. Review the two notes before sharing the vault, and keep this skill off any machine or account that is not the owner's.
+What it skips: direct and group messages (unless the owner opts in with `integrations.slack.read_dms: true`; see step 2), health, HR, family, money and other private matters, other people's words, and anything token-like (redacted before use). Mail recipients are never recorded. Review the two notes before sharing the vault, and keep this skill off any machine or account that is not the owner's.
 
 ## Configuration
 
-Read `.vault-skills.yaml` at the vault root (see `docs/CONFIG.md`) and the vault's `CLAUDE.md`. Used here: `folders.preferences`, `folders.scratch`, `owner.name`, `integrations.github` (`user`, `org`), `integrations.jira` (`site`, `cli`) and `integrations.slack`. Ask once for any value a source needs, and offer to save it. The Slack user ID is not in the config: find it once from the Slack connector (search users for the owner) and ask the user to confirm it.
+Read `.vault-skills.yaml` at the vault root (see `docs/CONFIG.md`) and the vault's `CLAUDE.md`. Used here: `folders.preferences`, `folders.scratch`, `owner.name`, `integrations.github` (`user`, `org`), `integrations.jira` (`site`, `cli`) and `integrations.slack`. Ask once for any value a source needs, and offer to save it. The Slack user ID comes from `integrations.slack.user_id`; if it is empty, find it once from the Slack connector (search users for the owner), ask the user to confirm it, and offer to save it. DMs are read only when `integrations.slack.read_dms` is true.
 
 - Profile: `<folders.preferences>/Learned Preferences.md`. Style note: `<folders.preferences>/Voice and Style.md`. If either is missing, create it from `SKILL_DIR/references/` (blank headings only) and tell the user.
 - Script: `SKILL_DIR/collect.py`, run as `python3 -I`. `SKILL_DIR` is this skill's base directory. State lives in `<vault>/<folders.scratch>/learn-preferences/`.
@@ -40,9 +40,10 @@ python3 -I SKILL_DIR/collect.py --vault "<vault>" status
 
 ## 2. Read Slack for the delta (optional)
 
-Slack is the one source the script cannot reach. If a Slack connector is available (load the tools with `ToolSearch`, for example `select:mcp__plugin_slack_slack__slack_search_public_and_private,mcp__plugin_slack_slack__slack_read_thread`), search for the owner's own messages since the watermark, two days earlier to be safe (`after:` is exclusive and in Slack's local day): filters `from:<@OWNER_SLACK_ID> after:YYYY-MM-DD`, `channel_types` public and private, `sort` `timestamp`, newest first, `include_context` false, `response_format` `detailed`, so an `after:` on the same day as the watermark can return nothing (concise truncates long messages and the style statistics need whole text). Follow the cursor for up to 5 pages of 20.
+Slack is the one source the script cannot reach. If a Slack connector is available (load the tools with `ToolSearch`, for example `select:mcp__plugin_slack_slack__slack_search_public_and_private,mcp__plugin_slack_slack__slack_read_thread`), search for the owner's own messages since the watermark, two days earlier to be safe (`after:` is exclusive and in Slack's local day): filters `from:<@OWNER_SLACK_ID> after:YYYY-MM-DD`, `channel_types` `public_channel,private_channel` (add `im,mpim` when `integrations.slack.read_dms` is true), `sort` `timestamp`, newest first, `include_context` false, `response_format` `detailed`, so an `after:` on the same day as the watermark can return nothing (concise truncates long messages and the style statistics need whole text). Follow the cursor for up to 5 pages of 20.
 
-- Keep only messages the owner wrote in channels. **Skip direct and group messages**, any channel about HR, health or personal matters, and messages under 10 characters.
+- Keep only messages the owner wrote, in channels (and in DMs and group DMs when `integrations.slack.read_dms` is true; otherwise **skip direct and group messages**). Always skip any channel about HR, health or personal matters, and messages under 10 characters.
+- With `read_dms` on, also skip the owner's DMs to themselves, DMs with bots or apps, and, since DMs are where personal talk happens, any message about health, family, home life, where they live, money, someone else's private matters, or credentials. Set `where` to `#channel`, `DM` or `group DM`. Turning it on reads only from that day forward; if you backfill older DMs for style numbers (see **One-off: voice backfill**), do it once, or they count twice.
 - Write survivors to `$CLAUDE_JOB_DIR/tmp/slack-items.json` as a list of `{"at": ISO-8601, "where": "#channel", "link": "<permalink>", "text": "<message>"}`. Write `[]` when there are none: passing the file, even empty, is what advances the Slack watermark.
 - No connector, or the search fails: say so under **Gaps**, skip `--extra` in step 3, and the Slack watermark stays put.
 
@@ -108,4 +109,4 @@ To seed the style numbers from history without re-judging old items, collect up 
 
 ## Not covered
 
-Direct messages; messages others sent (only what the owner wrote is read, so how others react to it is not captured, beyond their replies); daily and meeting notes (add a `vault` source to `collect.py` if wanted).
+Direct messages, unless `integrations.slack.read_dms` is on; messages others sent (only what the owner wrote is read, so how others react to it is not captured, beyond their replies); daily and meeting notes (add a `vault` source to `collect.py` if wanted).

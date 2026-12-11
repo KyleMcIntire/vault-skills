@@ -90,6 +90,7 @@ Follow the vault's rules file: re-read each target immediately before editing, u
    - [ ] :TwAirplane: Book Thanksgiving flights [[Thanksgiving 2026]] #Personal 📅 2026-03-13
    ```
 
+   - If the vault's `CLAUDE.md` asks for one, every task starts with exactly one leading icon (an Iconize shortcode verified against the installed packs in `.obsidian/icons/`, or a plain emoji); recurring habits (`🔁`) are the only exception. If the vault's checker warns about open tasks without one, that is why.
    - Use the work and personal tags the vault already uses (look at existing tasks; `#Work` and `#Personal` are the fallback) so the right dashboard query picks them up.
    - Add `📅` only when the user gave or implied a date. Do not add `⏳`, `🔁` or priorities unless they said so.
    - Put a task in the record it is about (a trip's actions section, a project's next-up list, a ticket note's newest work-log day). A task that belongs to nothing goes in today's daily note under its task-inbox heading.

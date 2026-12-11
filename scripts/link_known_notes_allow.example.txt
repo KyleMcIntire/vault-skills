@@ -1,0 +1,6 @@
+# Terms link_known_notes.py --allow-list may turn into wiki-links; nothing else is linked.
+# One note title or person alias per line, exactly as written in the note. Text after # is a comment.
+# Draft new entries with: python3 link_known_notes.py --suggest
+Alex Example      # person
+Sam Sample        # person
+Website Refresh   # project
