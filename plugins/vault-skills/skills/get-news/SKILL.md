@@ -94,7 +94,7 @@ A short version of the digest: any **Security incidents** first, then the **Need
 
 ## 6. Offer, don't do
 
-Offer as a short list, and do one only when the user picks it: add a `- [ ]` task to today's daily note for an item needing follow-up; start a version bump through `/vault-skills:work-on`; read a linked post in full. Do not invent owners or deadlines. If asked to share an item in Slack, draft it (never post). In any draft that leaves the vault, apply `safety.redact_identifiers` from the config (for example, refer to CVEs by label instead of ID when the user's rules say so).
+Offer as a short list, and do one only when the user picks it: add a `- [ ]` task to today's daily note for an item needing follow-up (with a leading icon when the vault's `CLAUDE.md` asks for one); start a version bump through `/vault-skills:work-on`; read a linked post in full. Do not invent owners or deadlines. If asked to share an item in Slack, draft it (never post). In any draft that leaves the vault, apply `safety.redact_identifiers` from the config (for example, refer to CVEs by label instead of ID when the user's rules say so).
 
 ## Scheduling (optional)
 

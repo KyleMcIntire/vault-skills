@@ -184,7 +184,7 @@ End by offering the likely follow-ups as a short list (use `AskUserQuestion` whe
 **Adding steps to the task note.**
 
 - Re-read the note immediately before editing and keep any change made since you read it. Insert under the work-log heading, newest entry first, with a dated heading in the note's own format.
-- Write only the steps, as `- [ ]` items. Do not add a paragraph restating PR and check state: it goes stale within the hour, and the live state is one `/vault-skills:work-on` away.
+- Write only the steps, as `- [ ]` items, each starting with one leading icon that fits the task when the vault's `CLAUDE.md` asks for one (for example an Iconize shortcode verified against the installed packs in `.obsidian/icons/`). Do not add a paragraph restating PR and check state: it goes stale within the hour, and the live state is one `/vault-skills:work-on` away.
 - Put runnable commands under their step as indented code blocks, bundled as in the briefing, with steps that must run in order as nested checkboxes. Use the Tasks plugin's `✅ YYYY-MM-DD` only when marking a step done.
 - Bump `dateModified`, and open the note afterwards.
 
@@ -211,7 +211,7 @@ Then `Read` the file. It takes a second or two. It matches the name, `title`, or
 
 Read more than the gatherer returned only when it is not enough: the full project note if the changelog or tasks are cut off, a `parent` note's body, or a `mentions` entry that looks central. Check the note's own claims against the vault when cheap (counts, file paths) and say where they disagree.
 
-Brief with the same shape as step 4 (including **Suggested setup**), with **The project** in place of **The task** and **Where it stands** built from the changelog, open tasks and repo state. Offer to bump `reviewed`, add a changelog entry, or add `- [ ]` items under the note's next-steps heading, but write them only on approval, matching the note's existing format.
+Brief with the same shape as step 4 (including **Suggested setup**), with **The project** in place of **The task** and **Where it stands** built from the changelog, open tasks and repo state. Offer to bump `reviewed`, add a changelog entry, or add `- [ ]` items under the note's next-steps heading, but write them only on approval, matching the note's existing format (including any leading task icon the vault's `CLAUDE.md` asks for).
 
 ## Failure handling
 

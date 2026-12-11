@@ -1,0 +1,6 @@
+# Files that may stay orphaned (nothing links to them), for check_orphans.py --allow-list.
+# One vault-relative path per line, or a folder prefix ending in /. Text after # is a comment.
+# This example fits vault-template/; copy it into your vault and edit it.
+README.md
+Templates/        # used through Templater and dv.view(), not through links
+Media/Banners/    # set through the banner property, a plain path rather than a link

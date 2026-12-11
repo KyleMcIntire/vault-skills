@@ -1,6 +1,6 @@
 ---
 name: "meeting-recording-notes"
-description: "Turn a meeting recording (.m4a, .mp3, .wav, .mp4, Zoom or Teams audio) into a speaker-labeled transcript and a finished Obsidian meeting note, with a TL;DR, decisions, Tasks-plugin action items for the vault owner, a table of what they are waiting on from others, timestamp links into the transcript, and an optional project log entry. Detects recordings that cover several back-to-back meetings (e.g. standup + planning + refinement) and, after the user confirms the split, writes one note per meeting. Use whenever the user shares or points at a recording and asks for notes, a summary, minutes, a transcript, action items, \"who said what\", or wants a meeting \"in Obsidian\", even if they do not name this skill. Also use to relabel speakers or regenerate the transcript of a note this skill already made."
+description: "Turn a meeting recording (.m4a, .mp3, .wav, .mp4, Zoom or Teams audio) into a speaker-labeled transcript and a finished Obsidian meeting note, with a TL;DR, decisions, Tasks-plugin action items for the vault owner, a table of what they are waiting on from others, timestamp links into the transcript, and an optional project log entry. Detects recordings that cover several back-to-back meetings (e.g. standup + planning + refinement) and, after the user confirms the split, writes one note per meeting. Use whenever the user shares or points at a recording and asks for notes, a summary, minutes, a transcript, action items, \"who said what\", or wants a meeting \"in Obsidian\", even if they do not name this skill. With no recording named, it picks up every Apple Voice Memo from today that has no note yet. Also use to relabel speakers or regenerate the transcript of a note this skill already made."
 ---
 
 # Meeting recording → Obsidian note
@@ -17,6 +17,22 @@ The pipeline has five stages. Transcribe with word timestamps, check whether the
 `SKILL_DIR` below means this skill's base directory, as given when the skill loads. `<vault>` is the vault root. Use host paths in commands.
 
 Scripts never read the YAML config. Pass what they need as flags: `--vault <vault>`, `--people-folder <folders.people>` and `--me "<owner.name>"` (to `render_note.py` and `speakers.py`).
+
+## Default: no input means today's untranscribed voice memos
+
+If the user invokes the skill with no audio path, no recording and no description of one, don't ask for a file. Find today's Apple Voice Memos that have no note yet and process them all.
+
+1. **List today's memos.** Memos are named `YYYYMMDD HHMMSS.m4a` (local time) in `~/Library/Group Containers/group.com.apple.VoiceMemos.shared/Recordings/`. Pick those whose name starts with today's date (`date +%Y%m%d`):
+   ```bash
+   ls ~/Library/Group\ Containers/group.com.apple.VoiceMemos.shared/Recordings/ | grep "^$(date +%Y%m%d) .*\.m4a$"
+   ```
+   If `ls` says "Operation not permitted", fall back to the Full Disk Access note in step 0.
+2. **Drop the ones already done.** A memo counts as transcribed when its filename (or its `YYYYMMDD HHMMSS` stem) appears in the `recording:` property of any note in the vault (`<meetings>`, `<folders.daily>` and wherever else the vault files recorded sessions), or when a run folder for it exists in `~/.cache/meeting-notes/runs/` and the note it produced exists. Check with `grep -rl "<stem>" --include='*.md' <vault>`, skipping hidden folders. Run folders alone don't count: a run with no note is unfinished work, so resume it from the saved `words.json`, `E.npy` and `lines*.json` files instead of starting over.
+3. **Skip what isn't a recording to note.** Ignore memos under about 20 seconds (`ffprobe` duration), and still-open recordings (modified in the last minute). Say in the reply what you skipped and why.
+4. **Report the list, then go.** If nothing is left, say there are no new memos from today and stop. Otherwise name the memos (time and duration each) in one line and run the full pipeline on each, oldest first. Run the transcription jobs for the next memo in the background while you confirm speakers and splits for the previous one. In `recording:`, write the memo's filename, such as `20261109 073200.m4a`, so the next default run sees it as done.
+5. **One confirmation call.** Put every memo's speaker and split questions in a single `AskUserQuestion` call where possible, so the user answers once for the whole batch.
+
+An explicit path, filename or description always overrides this default.
 
 ## 0. Gather context (in parallel with setup)
 

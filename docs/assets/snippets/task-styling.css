@@ -1,0 +1,118 @@
+/* Task styling: make status and priority readable at a glance.
+   Works on any list item the Tasks plugin renders (notes and query results).
+   - Status: [/] in progress (amber), [-] cancelled (muted, struck through), [x] done (muted).
+   - Priority: Tasks adds data-task-priority to each task line (highest, high, medium, low, lowest).
+   The coloured bar is a pseudo-element; --task-bar-offset sets how far from the item's left
+   edge it sits (negative moves it further left).
+   Install: copy into <vault>/.obsidian/snippets/ and turn it on under Settings, Appearance,
+   CSS snippets. The task-filter list on the Task Dashboard uses the same colours (view.css). */
+
+li.task-list-item {
+  /* Priority colours, fixed so they stay distinct from each other whatever the theme palette is. */
+  --task-prio-high: #e5484d;
+  --task-prio-medium: #e5b800;
+  --task-prio-low: #3e8ef7;
+  --task-bar-offset: -0.35em;
+  --task-bar-color: transparent;
+  --task-bar-width: 3px;
+}
+
+li.task-list-item[data-task="/"],
+li.task-list-item[data-task-priority="highest"],
+li.task-list-item[data-task-priority="high"],
+li.task-list-item[data-task-priority="medium"],
+li.task-list-item[data-task-priority="low"],
+li.task-list-item[data-task-priority="lowest"] {
+  position: relative;
+}
+
+/* The bar is a pseudo-element, so --task-bar-offset can go negative (left of the item's edge). */
+li.task-list-item[data-task="/"]::before,
+li.task-list-item[data-task-priority="highest"]::before,
+li.task-list-item[data-task-priority="high"]::before,
+li.task-list-item[data-task-priority="medium"]::before,
+li.task-list-item[data-task-priority="low"]::before,
+li.task-list-item[data-task-priority="lowest"]::before {
+  content: "";
+  position: absolute;
+  left: var(--task-bar-offset);
+  top: 0;
+  bottom: 0;
+  width: var(--task-bar-width);
+  background: var(--task-bar-color);
+  pointer-events: none;
+}
+
+/* Priority sets the colour; in progress is the fallback when there is no priority. */
+li.task-list-item[data-task="/"] { --task-bar-color: var(--color-orange); }
+li.task-list-item[data-task-priority="highest"],
+li.task-list-item[data-task-priority="high"] { --task-bar-color: var(--task-prio-high); font-weight: 600; }
+li.task-list-item[data-task-priority="medium"] { --task-bar-color: var(--task-prio-medium); }
+li.task-list-item[data-task-priority="low"],
+li.task-list-item[data-task-priority="lowest"] { --task-bar-color: var(--task-prio-low); opacity: 0.85; }
+
+/* In progress also gets a faint amber wash. */
+li.task-list-item[data-task="/"] {
+  background-color: color-mix(in srgb, var(--color-orange) 8%, transparent);
+}
+
+/* A very faint wash behind the task, by priority. Raise the percentage for a stronger tint. */
+li.task-list-item {
+  --task-wash: 9%;
+  border-radius: 4px;
+}
+li.task-list-item[data-task-priority="highest"],
+li.task-list-item[data-task-priority="high"] {
+  background-color: color-mix(in srgb, var(--task-prio-high) var(--task-wash), transparent);
+}
+li.task-list-item[data-task-priority="medium"] {
+  background-color: color-mix(in srgb, var(--task-prio-medium) var(--task-wash), transparent);
+}
+li.task-list-item[data-task-priority="low"],
+li.task-list-item[data-task-priority="lowest"] {
+  background-color: color-mix(in srgb, var(--task-prio-low) var(--task-wash), transparent);
+}
+
+li.task-list-item[data-task="-"] {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+li.task-list-item[data-task="x"],
+li.task-list-item[data-task="X"] {
+  opacity: 0.7;
+}
+
+/* Keep cancelled and done tasks muted even when they carry a priority. */
+li.task-list-item[data-task="-"][data-task-priority],
+li.task-list-item[data-task="x"][data-task-priority] {
+  font-weight: normal;
+  opacity: 0.5;
+}
+
+/* Checkboxes: a stronger border so unticked boxes stand out on the dark theme.
+   Tweak --task-checkbox-border to taste (any theme colour or a CSS colour). */
+body {
+  --task-checkbox-border: var(--text-muted);
+  --task-checkbox-border-width: 2px;
+}
+
+li.task-list-item input[type="checkbox"],
+input.task-list-item-checkbox {
+  --checkbox-border-color: var(--task-checkbox-border);
+  --checkbox-border-color-hover: var(--text-normal);
+  border-width: var(--task-checkbox-border-width);
+  border-style: solid;
+  border-color: var(--task-checkbox-border);
+}
+
+li.task-list-item input[type="checkbox"]:hover,
+input.task-list-item-checkbox:hover {
+  border-color: var(--text-normal);
+}
+
+/* Ticked boxes keep the theme's accent fill. */
+li.task-list-item input[type="checkbox"]:checked,
+input.task-list-item-checkbox:checked {
+  border-color: var(--checkbox-color, var(--interactive-accent));
+}

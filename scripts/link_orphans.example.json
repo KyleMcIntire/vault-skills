@@ -1,0 +1,45 @@
+{
+  "about": "List entries for link_orphans.py --lists. Each owner note gets a generated callout linking every file under its folders. Keys: owner (required), folders, files, title, exts (extensions to keep; omit for all), recurse (default true), also_recurse (folders recursed even when recurse is false). This example fits vault-template/.",
+  "lists": [
+    {
+      "owner": "Meetings/Meeting Hub.md",
+      "folders": [
+        "Meetings"
+      ],
+      "title": "All meetings",
+      "exts": [
+        "md"
+      ]
+    },
+    {
+      "owner": "Tasks/Task Hub.md",
+      "folders": [
+        "Tasks"
+      ],
+      "title": "All tasks",
+      "exts": [
+        "md"
+      ]
+    },
+    {
+      "owner": "Wiki/Wiki Hub.md",
+      "folders": [
+        "Wiki"
+      ],
+      "title": "All wiki notes",
+      "exts": [
+        "md"
+      ]
+    },
+    {
+      "owner": "Media/Chats/Claude Session Hub.md",
+      "folders": [
+        "Media/Chats"
+      ],
+      "title": "All sessions",
+      "exts": [
+        "md"
+      ]
+    }
+  ]
+}

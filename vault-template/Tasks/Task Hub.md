@@ -17,6 +17,7 @@ banner-y: 50
 
 > [!abstract] One note per issue
 > Each task note (`type: task`) is named for its issue, such as `ABC-101 Draft homepage copy`, and lives in the sub-folder for its status: `To Do`, `In Progress`, `Done` or `Won't Do`. Start one from [[Templates/Task Template|the task template]]. Checkboxes inside a task note are its sub-steps and feed the charts.
+> For every checkbox across the vault, see [[Tasks/Task Dashboard|the Task Dashboard]].
 
 ## Dashboard
 
@@ -47,3 +48,21 @@ await dv.view("Templates/Views/hub-charts", { hub: "tasks" })
 ## All task records
 
 [[Tasks/Task Hub.base|Open the full task Base]]
+
+## Linked files
+
+<!-- orphan-links -->
+> [!note]- All tasks (4)
+>
+> **Tasks/Done**
+> - [[Tasks/Done/ABC-100 Pick a site generator|ABC-100 Pick a site generator]]
+>
+> **Tasks/In Progress**
+> - [[Tasks/In Progress/ABC-101 Draft homepage copy|ABC-101 Draft homepage copy]]
+>
+> **Tasks**
+> - [[Tasks/Task Dashboard|Task Dashboard]]
+>
+> **Tasks/To Do**
+> - [[Tasks/To Do/ABC-102 Collect customer logos|ABC-102 Collect customer logos]]
+<!-- /orphan-links -->
